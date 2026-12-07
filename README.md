@@ -25,7 +25,21 @@
 
 ใช้ได้กับ Windows 10 และ 11 (ใช้ .NET Framework 4.8 ที่มากับ Windows อยู่แล้ว)
 
-### แบบติดตั้ง (แนะนำ)
+### ติดตั้งด้วยคำสั่งเดียว (winget)
+
+เปิด **Terminal** หรือ **PowerShell** แล้วพิมพ์
+
+```powershell
+winget install piyawaterrors.GaeKai
+```
+
+- การติดตั้งผ่าน winget จะไม่เปิดโปรแกรมให้ ให้เปิด **GaeKai** จาก Start Menu เองหนึ่งครั้ง หลังจากนั้นโปรแกรมจะเปิดเองทุกครั้งที่เปิดเครื่อง
+- **อัปเดต:** `winget upgrade piyawaterrors.GaeKai`
+- **ถอนการติดตั้ง:** `winget uninstall piyawaterrors.GaeKai`
+- เวอร์ชันใหม่จะมาถึง winget ช้ากว่าหน้า [Releases](../../releases/latest) เล็กน้อย เพราะต้องรอ Microsoft ตรวจสอบก่อน
+- ถ้าขึ้นว่าไม่พบแพ็กเกจ ให้รัน `winget source update` ก่อน แล้วลองใหม่
+
+### แบบติดตั้ง (ดาวน์โหลดเอง)
 
 1. ดาวน์โหลด **`GaeKai-Setup.exe`** จากหน้า [Releases](../../releases/latest)
 2. ดับเบิลคลิก แล้วกด **ติดตั้ง**
@@ -254,7 +268,8 @@ GitHub Actions จะรันชุดทดสอบ, build, ใส่เล�
 Select the text, press **Ctrl + Shift + Space**, and `l;ylfu` becomes `สวัสดี` (or `เนนก` becomes `good`).
 The direction is detected automatically, the keyboard layout is switched for you, and your clipboard is restored afterwards.
 The hotkey is configurable, and the app starts with Windows. It's a single ~150 KB exe with no dependencies beyond the .NET Framework 4.8 built into Windows 10/11.
-Download `GaeKai-Setup.exe` (per-user installer, no admin rights needed) or the portable `GaeKai.exe` from [Releases](../../releases/latest), or build both with `build.bat`.
+Install it with `winget install piyawaterrors.GaeKai`, or download `GaeKai-Setup.exe` (per-user installer, no admin rights needed) or the portable `GaeKai.exe` from [Releases](../../releases/latest), or build both with `build.bat`.
+A winget install does not start the app: open GaeKai from the Start Menu once, and from then on it starts with Windows.
 
 **macOS (13+):** a native menu bar app lives in `mac/`. Download `GaeKai-mac.dmg`, drag GaeKai to Applications, and grant it Accessibility access (needed to send ⌘C / ⌘V).
 It reads the Thai and English layouts you have enabled, so both Kedmanee and Pattachote work. Build with `mac/build.sh` (needs the Xcode Command Line Tools).
