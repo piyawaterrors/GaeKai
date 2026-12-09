@@ -15,6 +15,7 @@
 - **แปลงได้ทั้งสองทาง** ไทย → อังกฤษ และ อังกฤษ → ไทย โดยเดาทิศทางให้อัตโนมัติ
 - **แก้ข้อความที่ผิดสลับกันได้ในครั้งเดียว** เช่น ประโยคไทยที่มีคำอังกฤษปน แต่ทุกคำพิมพ์ผิดแป้น
 - **แปลงเฉพาะข้อความที่คลุมไว้** ใช้ได้กับเกือบทุกโปรแกรม เช่น Word, Excel, Chrome, LINE, Notepad
+- **ใช้ใน Terminal ได้** เช่น Windows Terminal, Command Prompt, PowerShell, Git Bash (ดูหัวข้อ **ข้อจำกัดที่ควรรู้** ด้านล่าง)
 - **สลับภาษาแป้นพิมพ์ให้อัตโนมัติหลังแปลง** เป็นภาษาของคำสุดท้าย พิมพ์ต่อได้เลยโดยไม่ต้องกดเปลี่ยนภาษาเอง
 - **คืนค่าคลิปบอร์ดเดิม** สิ่งที่คัดลอกไว้ก่อนหน้าไม่หาย และไม่ทิ้งขยะไว้ใน Clipboard History (Win + V)
 - **เปลี่ยนคีย์ลัดได้** ตามต้องการ
@@ -108,8 +109,12 @@ Paused=false
 - รองรับแป้นไทย **เกษมณี** (ค่าเริ่มต้นของ Windows) เท่านั้น ยังไม่รองรับแป้นปัตตะโชติ
 - **โปรแกรมที่เปิดด้วยสิทธิ์ Administrator:** Windows ไม่อนุญาตให้โปรแกรมสิทธิ์ปกติส่งปุ่มเข้าไป
   ถ้าต้องใช้กับโปรแกรมแบบนี้ ต้องเปิด GaeKai ด้วย *Run as administrator* ด้วย
-- **Terminal / Command Prompt:** ในโปรแกรมพวกนี้ Ctrl + C หมายถึงหยุดคำสั่ง จึงใช้ GaeKai ไม่ได้
-- ใช้ได้เฉพาะโปรแกรมที่คัดลอกและวางด้วย Ctrl + C / Ctrl + V
+- **Terminal (Windows Terminal, Command Prompt, PowerShell, Git Bash, ConEmu):** คลุมข้อความด้วยเมาส์แล้วกดคีย์ลัดได้ตามปกติ
+  ให้คลุม **คำที่เพิ่งพิมพ์ท้ายบรรทัดคำสั่ง** แล้วกดคีย์ลัดตอนที่เคอร์เซอร์อยู่ท้ายคำนั้น โปรแกรมจะลบคำเดิมด้วย Backspace แล้ววางคำที่แก้แล้วแทน
+  (Terminal ไม่ยอมให้วางทับข้อความที่คลุมไว้โดยตรง) ถ้าคลุมข้อความอื่น เช่น ผลลัพธ์ของคำสั่งด้านบน Backspace จะไปลบคำสั่งที่พิมพ์ค้างไว้แทน
+  ถ้าคลุมหลายบรรทัด โปรแกรมจะไม่วางให้ เพราะการวางข้อความหลายบรรทัดใน Terminal จะสั่งรันคำสั่งทันที
+- **Terminal ใน VS Code:** ต้องคลุมข้อความก่อนกดคีย์ลัดเสมอ ถ้าไม่ได้คลุม Ctrl + C จะหยุดคำสั่งที่กำลังรันอยู่
+- ใช้ได้เฉพาะโปรแกรมที่คัดลอกและวางด้วย Ctrl + C / Ctrl + V (ใน Terminal ใช้ Ctrl + Insert / Shift + Insert)
 - คีย์ลัดที่ตั้งไว้จะใช้แทนคีย์ลัดเดียวกันของโปรแกรมอื่น (เช่น `Ctrl + Shift + Space` ใน Excel คือเลือกทั้งหมด) ถ้าต้องการใช้ปุ่มนั้นในโปรแกรมอื่น ให้เปลี่ยนคีย์ลัดของ GaeKai
 - โปรแกรมเขียนโค้ดบางตัวจะคัดลอกทั้งบรรทัดเมื่อกด Ctrl + C โดยไม่ได้คลุมข้อความ VS Code และ Visual Studio ตรวจจับให้แล้ว
   แต่ใน JetBrains (IntelliJ, PyCharm ฯลฯ) ต้องคลุมข้อความก่อนกดคีย์ลัดเสมอ
@@ -165,7 +170,9 @@ Paused=false
 - **อัปเดตเป็นเวอร์ชันใหม่แล้ว คีย์ลัดไม่ทำงาน?** เพราะ macOS จำสิทธิ์ Accessibility ไว้กับตัวโปรแกรมแต่ละเวอร์ชัน
   ให้ไปที่ Privacy & Security → Accessibility เลือก GaeKai แล้วกดปุ่ม **−** เพื่อลบออก จากนั้นเปิด GaeKai แล้วอนุญาตใหม่
 - ใช้กับช่องรหัสผ่านไม่ได้ (macOS ไม่อนุญาตให้โปรแกรมอื่นส่งปุ่มเข้าไป)
-- ใน Terminal ใช้ได้ (Terminal ใช้ ⌘C / ⌘V) แต่ข้อความที่วางจะต่อท้ายบรรทัดคำสั่ง ไม่ได้แทนที่ข้อความเดิม
+- **Terminal (Terminal, iTerm2, Ghostty, kitty, WezTerm, Alacritty):** คลุมคำที่เพิ่งพิมพ์ท้ายบรรทัดคำสั่ง แล้วกดคีย์ลัดตอนที่เคอร์เซอร์อยู่ท้ายคำนั้น
+  โปรแกรมจะลบคำเดิมด้วยปุ่ม Delete แล้ววางคำที่แก้แล้วแทน ถ้าคลุมข้อความอื่น เช่น ผลลัพธ์ของคำสั่งด้านบน ปุ่ม Delete จะไปลบคำสั่งที่พิมพ์ค้างไว้แทน
+  และจะไม่วางข้อความหลายบรรทัด เพราะจะสั่งรันคำสั่งทันที
 - คีย์ลัดที่ตั้งไว้จะใช้แทนคีย์ลัดเดียวกันของโปรแกรมอื่น ถ้าชนกับคีย์ลัดของ macOS เอง (เช่น ⌃Space ที่ใช้สลับภาษา) ให้เลือกคีย์ลัดอื่น
 - ใน VS Code ตรวจจับการคัดลอกทั้งบรรทัดให้แล้ว แต่ใน JetBrains ต้องคลุมข้อความก่อนกดคีย์ลัดเสมอ
 
@@ -211,11 +218,13 @@ mac/build.sh icon     # สร้าง mac/Resources/GaeKai.icns ใหม่
 1. ลงทะเบียนคีย์ลัดกับ Windows ด้วย `RegisterHotKey`
 2. เมื่อกดคีย์ลัด รอให้ผู้ใช้ปล่อยปุ่มก่อน (ไม่อย่างนั้น Ctrl + C จะกลายเป็น Ctrl + Shift + C)
 3. สำรองคลิปบอร์ดเดิมไว้ แล้วจำลองการกด Ctrl + C ด้วย `SendInput`
+   (ถ้าหน้าต่างเป็น Terminal ซึ่งดูจากชื่อคลาสของหน้าต่าง จะใช้ Ctrl + Insert แทน เพราะ Ctrl + C คือหยุดคำสั่ง)
 4. รอดูว่าคลิปบอร์ดเปลี่ยนไหม (`GetClipboardSequenceNumber`) ถ้าไม่เปลี่ยนแปลว่าไม่ได้คลุมข้อความ ก็หยุดแค่นั้น
 5. แบ่งข้อความเป็นช่วงตามชนิดตัวอักษร (ไทย / อังกฤษ) แล้วแปลงแต่ละช่วงไปอีกภาษาทีละตัวอักษรตามตำแหน่งปุ่ม
    (US QWERTY ⇄ เกษมณี) ยกเว้นช่วงที่อ่านได้ถูกต้องอยู่แล้วและจะอ่านไม่ออกถ้าแปลง
    (ตรวจไทยด้วยหลักการวางสระ/วรรณยุกต์ ตรวจอังกฤษด้วยสัญลักษณ์ที่ไม่ควรอยู่กลางคำ เช่น `;` `[` `'`)
 6. ใส่ข้อความใหม่ลงคลิปบอร์ด แล้วจำลองการกด Ctrl + V
+   (ใน Terminal กด Backspace ลบคำเดิมก่อน แล้ววางด้วย Shift + Insert; bash ลบสระบน-ล่างไปพร้อมพยัญชนะ จึงนับ Backspace ต่างจาก cmd/PowerShell)
 7. สลับภาษาแป้นพิมพ์เป็นภาษาของคำสุดท้าย ด้วย `WM_INPUTLANGCHANGEREQUEST` ที่ส่งไปยังช่องที่กำลังพิมพ์ (`GetGUIThreadInfo`)
 8. รอ 400 ms ให้โปรแกรมปลายทางวางเสร็จ แล้วคืนค่าคลิปบอร์ดเดิม
 
@@ -228,6 +237,7 @@ mac/build.sh icon     # สร้าง mac/Resources/GaeKai.icns ใหม่
 | ไฟล์ | หน้าที่ |
 |---|---|
 | `src/LayoutConverter.cs` | ตารางแป้นพิมพ์และการแปลงข้อความ |
+| `src/TerminalWindows.cs` | ตรวจว่าหน้าต่างเป็น Terminal และกันการวางข้อความหลายบรรทัด |
 | `src/TextSwapper.cs` | ขั้นตอนคัดลอก → แปลง → วาง และการสลับภาษาแป้นพิมพ์ |
 | `src/ClipboardHelper.cs` | สำรอง/คืนค่าคลิปบอร์ดด้วย Win32 API |
 | `src/Hotkey.cs`, `src/HotkeyBox.cs` | รูปแบบคีย์ลัด และช่องสำหรับกดคีย์ลัด |
@@ -267,7 +277,7 @@ GitHub Actions จะรันชุดทดสอบ, build, ใส่เล�
 **GaeKai** is a tiny Windows tray app that fixes text typed with the wrong keyboard layout (Thai Kedmanee ⇄ US QWERTY).
 Select the text, press **Ctrl + Shift + Space**, and `l;ylfu` becomes `สวัสดี` (or `เนนก` becomes `good`).
 The direction is detected automatically, the keyboard layout is switched for you, and your clipboard is restored afterwards.
-The hotkey is configurable, and the app starts with Windows. It's a single ~150 KB exe with no dependencies beyond the .NET Framework 4.8 built into Windows 10/11.
+It also works in terminals (Windows Terminal, Command Prompt, Git Bash), where it copies with Ctrl+Insert, deletes the word before the cursor with Backspace and pastes the fixed text with Shift+Insert. The hotkey is configurable, and the app starts with Windows. It's a single ~150 KB exe with no dependencies beyond the .NET Framework 4.8 built into Windows 10/11.
 Install it with `winget install piyawaterrors.GaeKai`, or download `GaeKai-Setup.exe` (per-user installer, no admin rights needed) or the portable `GaeKai.exe` from [Releases](../../releases/latest), or build both with `build.bat`.
 A winget install does not start the app: open GaeKai from the Start Menu once, and from then on it starts with Windows.
 

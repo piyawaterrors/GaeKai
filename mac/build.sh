@@ -7,12 +7,12 @@
 #    mac/build.sh test     build and run the unit tests
 #    mac/build.sh icon     regenerate mac/Resources/GaeKai.icns
 #
-#  Set GAEKAI_VERSION=1.2.3 to stamp a version into the app (default 1.0.1).
+#  Set GAEKAI_VERSION=1.2.3 to stamp a version into the app (default 1.1.0).
 # ---------------------------------------------------------------------------
 set -euo pipefail
 cd "$(dirname "$0")"
 
-VERSION="${GAEKAI_VERSION:-1.0.1}"
+VERSION="${GAEKAI_VERSION:-1.1.0}"
 DIST=../dist
 BUILD=../dist/mac-build
 MIN_MACOS=13.0
@@ -22,7 +22,8 @@ mkdir -p "$DIST" "$BUILD"
 
 build_tests() {
     swiftc "${SWIFT_FLAGS[@]}" -parse-as-library -o "$BUILD/GaeKai.Tests" \
-        tests/Tests.swift Sources/LayoutConverter.swift Sources/KeyboardLayouts.swift Sources/Hotkey.swift
+        tests/Tests.swift Sources/LayoutConverter.swift Sources/KeyboardLayouts.swift Sources/Hotkey.swift \
+        Sources/TerminalApps.swift
     "$BUILD/GaeKai.Tests"
 }
 

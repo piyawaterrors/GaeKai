@@ -15,14 +15,18 @@ enum TextSwapper {
 
         let backup = settings.restoreClipboard ? Clipboard.capture() : nil
 
+        // Terminal วางทับข้อความที่คลุมไว้ไม่ได้ ต้องลบคำเดิมเองก่อนวาง (ดู TerminalApps)
+        let terminal = TerminalApps.isFrontmost()
+
         let changeCount = Clipboard.changeCount
         postShortcut(kVK_ANSI_C)
 
-        guard let selected = await waitForCopiedText(since: changeCount) else {
+        guard let copied = await waitForCopiedText(since: changeCount) else {
             return false // ไม่มีข้อความที่คลุมไว้ คลิปบอร์ดไม่ถูกแตะ
         }
 
-        if Clipboard.isWholeLineCopy() {
+        guard let selected = terminal ? TerminalApps.prepareForPaste(copied) : copied,
+              !Clipboard.isWholeLineCopy() else {
             Clipboard.restore(backup)
             return false
         }
@@ -34,6 +38,9 @@ enum TextSwapper {
         }
 
         guard Clipboard.setText(converted) else { return false }
+        if terminal {
+            postKey(kVK_Delete, times: TerminalApps.deleteCount(selected))
+        }
         postShortcut(kVK_ANSI_V)
 
         if settings.switchKeyboardLayout {
@@ -80,6 +87,19 @@ enum TextSwapper {
         // โปรแกรมต้นทางอาจยังเขียนข้อมูลรูปแบบอื่นลงคลิปบอร์ดไม่เสร็จ
         try? await Task.sleep(nanoseconds: 40_000_000)
         return Clipboard.text() ?? ""
+    }
+
+    /// จำลองการกดปุ่มเดียวซ้ำหลายครั้ง โดยไม่มีปุ่มกดร่วม
+    private static func postKey(_ keyCode: Int, times: Int) {
+        guard times > 0 else { return }
+        let source = CGEventSource(stateID: .hidSystemState)
+        for _ in 0..<times {
+            for keyDown in [true, false] {
+                let event = CGEvent(keyboardEventSource: source, virtualKey: CGKeyCode(keyCode), keyDown: keyDown)
+                event?.flags = []
+                event?.post(tap: .cghidEventTap)
+            }
+        }
     }
 
     /// จำลองการกด Cmd + ปุ่ม (ต้องได้สิทธิ์ Accessibility ก่อน ไม่อย่างนั้นระบบจะทิ้ง event นี้ไปเฉยๆ)

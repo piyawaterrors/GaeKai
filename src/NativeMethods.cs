@@ -25,6 +25,8 @@ namespace GaeKai
         internal const int VK_MENU = 0x12;
         internal const int VK_LWIN = 0x5B;
         internal const int VK_RWIN = 0x5C;
+        internal const int VK_INSERT = 0x2D;
+        internal const int VK_BACK = 0x08;
 
         [StructLayout(LayoutKind.Sequential)]
         internal struct INPUT
@@ -90,6 +92,12 @@ namespace GaeKai
 
         [DllImport("user32.dll")]
         internal static extern IntPtr GetForegroundWindow();
+
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+        internal static extern int GetClassName(IntPtr hWnd, System.Text.StringBuilder lpClassName, int nMaxCount);
+
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+        internal static extern int GetWindowText(IntPtr hWnd, System.Text.StringBuilder lpString, int nMaxCount);
 
         [StructLayout(LayoutKind.Sequential)]
         internal struct RECT

@@ -76,6 +76,33 @@ namespace GaeKai.Tests
             Expect(LayoutConverter.Convert("The quick brown fox!", ConversionDirection.EnglishToThai) != "The quick brown fox!",
                 "English sentence changes");
 
+            // ---- ข้อความที่จะวางใน Terminal: ห้ามมีการขึ้นบรรทัด (ไม่อย่างนั้นคำสั่งจะถูกรันทันที) ----
+            Expect(TerminalWindows.PrepareForPaste("l;ylfu") == "l;ylfu", "terminal: single line unchanged");
+            Expect(TerminalWindows.PrepareForPaste("สห -ฟ\r\n") == "สห -ฟ", "terminal: trailing CRLF removed");
+            Expect(TerminalWindows.PrepareForPaste("สห\n\n") == "สห", "terminal: trailing LFs removed");
+            Expect(TerminalWindows.PrepareForPaste("  สห  ") == "  สห  ", "terminal: spaces kept");
+            Expect(TerminalWindows.PrepareForPaste("สห\r\nแก") == null, "terminal: multi-line refused");
+            Expect(TerminalWindows.PrepareForPaste("\r\n") == "", "terminal: line break only -> empty");
+
+            // ---- จำนวน Backspace ที่ใช้ลบคำเดิม: cmd/PowerShell ลบทีละตัว, bash ลบสระบน-ล่างไปพร้อมพยัญชนะ ----
+            Expect(TerminalWindows.BackspaceCount("l;ylfu", TerminalKind.WindowsShell) == 6, "backspaces: ASCII in cmd");
+            Expect(TerminalWindows.BackspaceCount("l;ylfu", TerminalKind.UnixShell) == 6, "backspaces: ASCII in bash");
+            Expect(TerminalWindows.BackspaceCount("abสวัสดี", TerminalKind.WindowsShell) == 8, "backspaces: Thai in cmd counts marks");
+            Expect(TerminalWindows.BackspaceCount("abสวัสดี", TerminalKind.UnixShell) == 6, "backspaces: Thai in bash skips marks");
+            Expect(TerminalWindows.BackspaceCount("้ำสสน", TerminalKind.UnixShell) == 4, "backspaces: leading mark in bash is not counted");
+            Expect(TerminalWindows.BackspaceCount("", TerminalKind.WindowsShell) == 0, "backspaces: empty");
+
+            // ---- ชื่อหน้าต่างของ bash / WSL / ssh ----
+            foreach (string title in new[] { "MINGW64:/c/Users/me", "user@laptop: ~/src", "Ubuntu", "wsl", "bash" })
+            {
+                Expect(TerminalWindows.LooksLikeUnixShell(title), "unix shell title: " + title);
+            }
+            foreach (string title in new[] { "Command Prompt", "Administrator: Command Prompt", "Windows PowerShell",
+                                             "Administrator: Windows PowerShell", "C:\\WINDOWS\\system32\\cmd.exe", "", null })
+            {
+                Expect(!TerminalWindows.LooksLikeUnixShell(title), "windows shell title: " + (title ?? "(null)"));
+            }
+
             // ---- คีย์ลัด ----
             ExpectHotkey("Ctrl+Shift+Space", "Ctrl + Shift + Space");
             ExpectHotkey("ctrl + alt + k", "Ctrl + Alt + K");

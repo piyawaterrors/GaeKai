@@ -23,13 +23,19 @@ namespace GaeKai
 
             ClipboardHelper.Snapshot backup = settings.RestoreClipboard ? ClipboardHelper.Capture(owner) : null;
 
+            // Terminal: คัดลอกด้วย Ctrl+Insert / วางด้วย Shift+Insert เพราะ Ctrl+C คือหยุดคำสั่งที่กำลังรัน
+            TerminalKind terminalKind = TerminalWindows.Foreground();
+            bool terminal = terminalKind != TerminalKind.None;
+
             uint sequence = NativeMethods.GetClipboardSequenceNumber();
-            SendShortcut(Keys.C);
+            if (terminal) SendShortcut(NativeMethods.VK_CONTROL, NativeMethods.VK_INSERT);
+            else SendShortcut(NativeMethods.VK_CONTROL, (ushort)Keys.C);
 
             string selected = await WaitForCopiedTextAsync(sequence, owner);
             if (selected == null) return false; // ไม่มีข้อความที่คลุมไว้ คลิปบอร์ดไม่ถูกแตะ
 
-            if (ClipboardHelper.IsWholeLineCopy(owner))
+            if (terminal) selected = TerminalWindows.PrepareForPaste(selected);
+            if (selected == null || ClipboardHelper.IsWholeLineCopy(owner))
             {
                 ClipboardHelper.Restore(owner, backup);
                 return false;
@@ -43,7 +49,16 @@ namespace GaeKai
             }
 
             if (!ClipboardHelper.SetText(owner, converted)) return false;
-            SendShortcut(Keys.V);
+            if (terminal)
+            {
+                // Terminal วางทับข้อความที่คลุมไว้ไม่ได้ จึงลบคำเดิมที่อยู่หน้าเคอร์เซอร์ด้วย Backspace ก่อนวาง
+                SendRepeated(NativeMethods.VK_BACK, TerminalWindows.BackspaceCount(selected, terminalKind));
+                SendShortcut(NativeMethods.VK_SHIFT, NativeMethods.VK_INSERT);
+            }
+            else
+            {
+                SendShortcut(NativeMethods.VK_CONTROL, (ushort)Keys.V);
+            }
 
             if (settings.SwitchKeyboardLayout)
             {
@@ -115,21 +130,34 @@ namespace GaeKai
             return (NativeMethods.GetAsyncKeyState(vk) & 0x8000) != 0;
         }
 
-        private static void SendShortcut(Keys key)
+        private static void SendRepeated(int key, int times)
+        {
+            List<NativeMethods.INPUT> inputs = new List<NativeMethods.INPUT>(times * 2);
+            for (int i = 0; i < times; i++)
+            {
+                inputs.Add(KeyInput((ushort)key, false));
+                inputs.Add(KeyInput((ushort)key, true));
+            }
+            Send(inputs.ToArray());
+        }
+
+        private static void SendShortcut(int modifier, int key)
         {
             Send(new[]
             {
-                KeyInput(NativeMethods.VK_CONTROL, false),
+                KeyInput((ushort)modifier, false),
                 KeyInput((ushort)key, false),
                 KeyInput((ushort)key, true),
-                KeyInput(NativeMethods.VK_CONTROL, true),
+                KeyInput((ushort)modifier, true),
             });
         }
 
         private static NativeMethods.INPUT KeyInput(ushort vk, bool keyUp)
         {
             uint flags = keyUp ? NativeMethods.KEYEVENTF_KEYUP : 0;
-            if (vk == NativeMethods.VK_LWIN || vk == NativeMethods.VK_RWIN) flags |= NativeMethods.KEYEVENTF_EXTENDEDKEY;
+            // Insert ต้องเป็นปุ่ม extended ไม่อย่างนั้นจะกลายเป็นปุ่ม 0 บนแป้นตัวเลข
+            if (vk == NativeMethods.VK_LWIN || vk == NativeMethods.VK_RWIN || vk == NativeMethods.VK_INSERT)
+                flags |= NativeMethods.KEYEVENTF_EXTENDEDKEY;
 
             NativeMethods.INPUT input = new NativeMethods.INPUT();
             input.type = NativeMethods.INPUT_KEYBOARD;

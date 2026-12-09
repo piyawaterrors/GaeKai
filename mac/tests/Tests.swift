@@ -57,6 +57,19 @@ enum Tests {
         expect(LayoutConverter.languageAtEnd("อยู่ Bug!") == .english, "language at end: English")
         expect(LayoutConverter.languageAtEnd("123 ...") == TextLanguage.none, "language at end: none")
 
+        // ---- Terminal: ห้ามวางข้อความหลายบรรทัด (คำสั่งจะถูกรันทันที) ----
+        expect(TerminalApps.prepareForPaste("l;ylfu") == "l;ylfu", "terminal: single line unchanged")
+        expect(TerminalApps.prepareForPaste("สห -ฟ\r\n") == "สห -ฟ", "terminal: trailing CRLF removed")
+        expect(TerminalApps.prepareForPaste("สห\n\n") == "สห", "terminal: trailing LFs removed")
+        expect(TerminalApps.prepareForPaste("  สห  ") == "  สห  ", "terminal: spaces kept")
+        expect(TerminalApps.prepareForPaste("สห\r\nแก") == nil, "terminal: multi-line refused")
+
+        // ---- จำนวนครั้งที่กด Delete เพื่อลบคำเดิม: zsh/bash ลบสระบน-ล่างไปพร้อมพยัญชนะ ----
+        expect(TerminalApps.deleteCount("l;ylfu") == 6, "delete count: ASCII")
+        expect(TerminalApps.deleteCount("abสวัสดี") == 6, "delete count: Thai skips marks")
+        expect(TerminalApps.deleteCount("้ำสสน") == 4, "delete count: leading mark not counted")
+        expect(TerminalApps.deleteCount("") == 0, "delete count: empty")
+
         // ---- ตารางแป้นต้องจับคู่กันครบ 1:1 และแปลงไป-กลับแล้วได้ค่าเดิม ----
         let standard = LayoutConverter.standard
         expect(standard.keyCount == 94, "keyboard table has 94 entries")
