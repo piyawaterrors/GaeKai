@@ -1,6 +1,6 @@
 # สิ่งที่เปลี่ยนแปลงในแต่ละเวอร์ชัน
 
-## ยังไม่ออกเวอร์ชัน
+## v1.1.0 — 9 ธ.ค. 2026
 
 **1. ใช้ใน Terminal ได้แล้ว**
 Windows: Windows Terminal, Command Prompt, PowerShell, Git Bash และ ConEmu
