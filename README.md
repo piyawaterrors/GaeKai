@@ -137,7 +137,20 @@ Paused=false
 
 ใช้ได้กับ macOS 13 (Ventura) ขึ้นไป ทั้งเครื่อง Apple Silicon (M1 ขึ้นไป) และ Intel
 
-### ติดตั้ง
+### ติดตั้งด้วย Homebrew
+
+```bash
+brew tap piyawaterrors/tap
+brew trust --cask piyawaterrors/tap/gaekai
+brew install --cask piyawaterrors/tap/gaekai
+```
+
+- `brew trust` ต้องทำครั้งเดียว เพราะ Homebrew จะไม่โหลด cask จาก tap ภายนอกจนกว่าจะอนุญาต
+- หลังติดตั้งให้ทำข้อ 3 และ 4 ของวิธีด้านล่างต่อ (กด **Open Anyway** และอนุญาตสิทธิ์ Accessibility)
+- **อัปเดต:** `brew upgrade --cask gaekai` แล้วลบ GaeKai ออกจากรายการ Accessibility แล้วอนุญาตใหม่
+- **ถอนการติดตั้ง:** `brew uninstall --cask gaekai` (เพิ่ม `--zap` เพื่อลบการตั้งค่าด้วย)
+
+### ติดตั้งเอง (ไฟล์ .dmg)
 
 1. ดาวน์โหลด **`GaeKai-mac.dmg`** จากหน้า [Releases](../../releases/latest)
 2. เปิดไฟล์ แล้วลาก **GaeKai** ไปใส่โฟลเดอร์ **Applications**
@@ -281,5 +294,5 @@ It also works in terminals (Windows Terminal, Command Prompt, Git Bash), where i
 Install it with `winget install piyawaterrors.GaeKai`, or download `GaeKai-Setup.exe` (per-user installer, no admin rights needed) or the portable `GaeKai.exe` from [Releases](../../releases/latest), or build both with `build.bat`.
 A winget install does not start the app: open GaeKai from the Start Menu once, and from then on it starts with Windows.
 
-**macOS (13+):** a native menu bar app lives in `mac/`. Download `GaeKai-mac.dmg`, drag GaeKai to Applications, and grant it Accessibility access (needed to send ⌘C / ⌘V).
+**macOS (13+):** a native menu bar app lives in `mac/`. Install it with Homebrew (`brew tap piyawaterrors/tap`, `brew trust --cask piyawaterrors/tap/gaekai`, `brew install --cask piyawaterrors/tap/gaekai`), or download `GaeKai-mac.dmg` and drag GaeKai to Applications. Then grant it Accessibility access (needed to send ⌘C / ⌘V).
 It reads the Thai and English layouts you have enabled, so both Kedmanee and Pattachote work. Build with `mac/build.sh` (needs the Xcode Command Line Tools).
